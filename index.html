@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Precificador de Doces</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --choc: #3B1F0E;
+  --choc-mid: #6B3A22;
+  --cream: #FDF6ED;
+  --gold: #C8832A;
+  --gold-light: #F0C87A;
+  --text: #2A1509;
+  --text-muted: #7A5540;
+  --border: rgba(107,58,34,0.18);
+  --card: #FFFBF5;
+  --danger: #B83030;
+  --success: #2D6A40;
+  --radius: 14px;
+  --shadow: 0 2px 16px rgba(59,31,14,0.08);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 60px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--choc);
+  padding: clamp(1.25rem, 4vw, 2rem) 1rem 1.25rem;
+  text-align: center;
+  border-bottom: 4px solid var(--gold);
+}
+header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  color: var(--cream);
+}
+header p {
+  color: var(--gold-light);
+  font-size: clamp(0.8rem, 2.5vw, 0.92rem);
+  margin-top: 0.35rem;
+  opacity: 0.9;
+}
+
+/* ── ABAS ── */
+.abas-wrapper {
+  background: var(--choc);
+  border-bottom: 1px solid rgba(200,131,42,0.2);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.abas {
+  max-width: 700px;
+  margin: 0 auto;
+  display: flex;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0 0.5rem;
+}
+.abas::-webkit-scrollbar { display: none; }
+.aba {
+  padding: 0.65rem 1rem 0.6rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: rgba(240,200,122,0.6);
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+  transition: color 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.aba.ativa { color: var(--gold-light); border-bottom-color: var(--gold); }
+.aba:hover { color: var(--gold-light); }
+.aba-nova {
+  padding: 0.6rem 1rem;
+  font-size: 1.15rem;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--gold-light);
+  opacity: 0.55;
+  font-family: 'DM Sans', sans-serif;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.aba-nova:hover { opacity: 1; }
+
+/* ── LAYOUT ── */
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2rem) clamp(0.75rem, 3vw, 1rem) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 4vw, 1.5rem);
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1rem, 3vw, 1.15rem);
+  font-weight: 700;
+  color: var(--choc);
+  margin-bottom: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.card-title span {
+  background: var(--choc);
+  color: var(--gold-light);
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.82rem;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* ── FORM ELEMENTS ── */
+label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem; /* prevents iOS zoom */
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input:focus { border-color: var(--gold); background: #fff; }
+
+/* Nome do doce */
+.nome-receita-input {
+  font-family: 'Playfair Display', serif !important;
+  font-size: 1.1rem !important;
+  font-weight: 500;
+  border: none !important;
+  border-bottom: 2px solid var(--border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0.3rem 0.1rem !important;
+}
+.nome-receita-input:focus { border-bottom-color: var(--gold) !important; background: transparent !important; }
+
+/* ── BOTÕES ── */
+.btn {
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: opacity 0.15s, transform 0.1s;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-add {
+  background: var(--choc);
+  color: var(--cream);
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.95rem;
+  display: block;
+}
+.btn-add:hover { opacity: 0.88; }
+
+.btn-del {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid rgba(184,48,48,0.3);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  line-height: 1;
+  min-width: 40px;
+  min-height: 40px; /* touch target */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-del:hover { background: rgba(184,48,48,0.06); }
+
+.btn-del-receita {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid rgba(184,48,48,0.25);
+  padding: 0.5rem 0.85rem;
+  font-size: 0.82rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  white-space: nowrap;
+  min-height: 40px;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-del-receita:hover { background: rgba(184,48,48,0.06); }
+
+/* ── NOME ROW ── */
+.nome-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.nome-row > div:first-child { flex: 1; min-width: 0; }
+
+/* ── INGREDIENTES ── */
+.ingredient-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: end;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 10px;
+}
+.ingredient-item:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+/* Nome ocupa linha inteira, custo e botão ficam juntos */
+.ing-nome { grid-column: 1 / -1; }
+.ing-custo { grid-column: 1 / 2; }
+.ing-del { grid-column: 2 / 3; }
+
+.field { display: flex; flex-direction: column; }
+
+.total-ingredientes {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  text-align: right;
+  margin-top: 0.75rem;
+  font-weight: 500;
+}
+.total-ingredientes strong { color: var(--choc-mid); font-size: 1rem; }
+
+/* ── GRIDS DE CAMPOS ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-2-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+.hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+/* ── BADGE LUCRO ── */
+.badge-lucro {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(45,106,64,0.12);
+  color: var(--success);
+  border: 1px solid rgba(45,106,64,0.2);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ── RESULTADO ── */
+.resultado-card {
+  background: var(--choc);
+  border-radius: var(--radius);
+  padding: clamp(1.1rem, 4vw, 1.75rem);
+  color: var(--cream);
+  box-shadow: 0 4px 24px rgba(59,31,14,0.2);
+}
+.resultado-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  color: var(--gold-light);
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid rgba(200,131,42,0.3);
+  padding-bottom: 0.75rem;
+}
+.resultado-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(0.82rem, 2.5vw, 0.9rem);
+  padding: 0.38rem 0;
+  color: rgba(253,246,237,0.8);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  gap: 8px;
+}
+.resultado-linha:last-child { border-bottom: none; }
+.resultado-linha .val { font-weight: 500; color: var(--cream); white-space: nowrap; }
+
+.preco-final {
+  margin-top: 1.1rem;
+  background: var(--gold);
+  border-radius: 10px;
+  padding: clamp(0.85rem, 3vw, 1rem) clamp(0.85rem, 3vw, 1.25rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.preco-final .label-pf { font-size: clamp(0.85rem, 2.5vw, 0.95rem); font-weight: 500; color: var(--choc); }
+.preco-final .valor-pf { font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 700; color: var(--choc); white-space: nowrap; }
+
+footer {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* ── MOBILE ESPECÍFICO (< 480px) ── */
+@media (max-width: 480px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-2-4 { grid-template-columns: 1fr 1fr; }
+  .badge-lucro { font-size: 0.73rem; padding: 3px 9px; }
+  /* No mobile, margem e badge empilham */
+  .margem-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍬 Precificador de Doces</h1>
+  <p>Calcule o preço justo de qualquer doce que você faz</p>
+</header>
+
+<div class="abas-wrapper">
+  <div class="abas" id="abas"></div>
+</div>
+
+<div class="container" id="painel"></div>
+
+<script>
+const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const numEl = id => parseFloat(document.getElementById(id)?.value) || 0;
+const esc = s => (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+let receitas = [{
+  id: 1, nome: 'Brownie',
+  ingredientes: [
+    { nome: 'Chocolate 70%', custo: '8.50' },
+    { nome: 'Manteiga', custo: '4.00' },
+    { nome: 'Açúcar', custo: '1.50' },
+    { nome: 'Ovos', custo: '2.10' },
+    { nome: 'Farinha de trigo', custo: '0.50' },
+  ],
+  qtd: 16, tempo: 90, valorHora: 20, embalagem: 1.5, gas: 3, outros: 0, margem: 30
+}];
+
+let ativaId = 1, proximoId = 2;
+const atual = () => receitas.find(r => r.id === ativaId);
+
+function novaReceita() {
+  const r = { id: proximoId++, nome: 'Nova receita', ingredientes: [{ nome: '', custo: '' }], qtd: 10, tempo: 60, valorHora: 20, embalagem: 1, gas: 2, outros: 0, margem: 30 };
+  receitas.push(r);
+  ativaId = r.id;
+  render();
+  setTimeout(() => { const el = document.getElementById('nome-receita'); if (el) { el.focus(); el.select(); } }, 60);
+}
+
+function deletarReceita() {
+  if (receitas.length === 1) { alert('Você precisa ter ao menos uma receita.'); return; }
+  if (!confirm(`Apagar a receita "${atual().nome}"?`)) return;
+  receitas = receitas.filter(x => x.id !== ativaId);
+  ativaId = receitas[0].id;
+  render();
+}
+
+function salvarCampos() {
+  const r = atual(); if (!r) return;
+  const g = id => parseFloat(document.getElementById(id)?.value) || 0;
+  r.qtd = Math.max(g('qtd-unidades'), 1);
+  r.tempo = g('tempo'); r.valorHora = g('valor-hora');
+  r.embalagem = g('embalagem'); r.gas = g('gas');
+  r.outros = g('outros'); r.margem = g('margem');
+}
+
+function trocarAba(id) { salvarCampos(); ativaId = id; render(); }
+
+function renderAbas() {
+  document.getElementById('abas').innerHTML =
+    receitas.map(r => `<button class="aba${r.id===ativaId?' ativa':''}" onclick="trocarAba(${r.id})">${esc(r.nome)||'Sem nome'}</button>`).join('') +
+    `<button class="aba-nova" title="Nova receita" onclick="novaReceita()">＋</button>`;
+}
+
+function renderIngredientes() {
+  const r = atual();
+  const c = document.getElementById('lista-ingredientes'); if (!c) return;
+  c.innerHTML = r.ingredientes.map((ing, i) => `
+    <div class="ingredient-item">
+      <div class="field ing-nome">
+        <label>Ingrediente</label>
+        <input type="text" value="${esc(ing.nome)}" placeholder="ex: Chocolate, Leite condensado..." oninput="atual().ingredientes[${i}].nome=this.value;">
+      </div>
+      <div class="field ing-custo">
+        <label>Custo (R$)</label>
+        <input type="number" value="${ing.custo}" min="0" step="0.01" inputmode="decimal" placeholder="0,00" oninput="atual().ingredientes[${i}].custo=this.value; calcular()">
+      </div>
+      <div class="ing-del" style="display:flex;align-items:flex-end;">
+        <button class="btn btn-del" onclick="removerIng(${i})" aria-label="Remover">✕</button>
+      </div>
+    </div>`).join('');
+  calcular();
+}
+
+function adicionarIng() {
+  atual().ingredientes.push({ nome: '', custo: '' });
+  renderIngredientes();
+  const els = document.querySelectorAll('.ingredient-item input[type="text"]');
+  if (els.length) els[els.length-1].focus();
+}
+
+function removerIng(i) { atual().ingredientes.splice(i,1); renderIngredientes(); }
+
+function atualizarNome(val) {
+  atual().nome = val;
+  renderAbas();
+  const e1 = document.getElementById('r-nome-doce'); if (e1) e1.textContent = val || 'Sem nome';
+  const e2 = document.getElementById('r-label-doce'); if (e2) e2.textContent = val || 'unidade';
+}
+
+function renderPainel() {
+  const r = atual(); if (!r) return;
+  document.getElementById('painel').innerHTML = `
+    <div class="card">
+      <div class="nome-row">
+        <div>
+          <label>Nome do doce</label>
+          <input id="nome-receita" class="nome-receita-input" type="text" value="${esc(r.nome)}" placeholder="ex: Brigadeiro, Bolo de pote..." oninput="atualizarNome(this.value)">
+        </div>
+        <button class="btn-del-receita" onclick="deletarReceita()">🗑 Apagar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>1</span> Ingredientes</div>
+      <div id="lista-ingredientes"></div>
+      <button class="btn btn-add" onclick="adicionarIng()">+ Adicionar ingrediente</button>
+      <div class="total-ingredientes">Custo total dos ingredientes: <strong id="total-ing">R$ 0,00</strong></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>2</span> Produção</div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Rendimento (unidades)</label>
+          <input type="number" id="qtd-unidades" value="${r.qtd}" min="1" inputmode="numeric" oninput="salvarCampos(); calcular()">
+          <div class="hint">Quantas unidades a receita rende?</div>
+        </div>
+        <div class="field">
+          <label>Tempo de preparo (min)</label>
+          <input type="number" id="tempo" value="${r.tempo}" min="0" inputmode="numeric" oninput="salvarCampos(); calcular()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>3</span> Custos operacionais</div>
+      <div class="grid-2-4">
+        <div class="field">
+          <label>Sua hora vale (R$)</label>
+          <input type="number" id="valor-hora" value="${r.valorHora}" min="0" step="0.01" inputmode="decimal" oninput="salvarCampos(); calcular()">
+        </div>
+        <div class="field">
+          <label>Embalagem / unidade (R$)</label>
+          <input type="number" id="embalagem" value="${r.embalagem}" min="0" step="0.01" inputmode="decimal" oninput="salvarCampos(); calcular()">
+        </div>
+        <div class="field">
+          <label>Gás / Energia (R$)</label>
+          <input type="number" id="gas" value="${r.gas}" min="0" step="0.01" inputmode="decimal" oninput="salvarCampos(); calcular()">
+          <div class="hint">Por fornada / preparo</div>
+        </div>
+        <div class="field">
+          <label>Outros custos (R$)</label>
+          <input type="number" id="outros" value="${r.outros}" min="0" step="0.01" inputmode="decimal" oninput="salvarCampos(); calcular()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>4</span> Margem de lucro</div>
+      <div class="grid-2 margem-row" style="align-items:flex-end; gap:12px;">
+        <div class="field">
+          <label>Margem desejada (%)</label>
+          <input type="number" id="margem" value="${r.margem}" min="0" max="99" step="1" inputmode="numeric" oninput="salvarCampos(); calcular()">
+        </div>
+        <div class="badge-lucro" id="badge-lucro" style="margin-bottom:2px;">✓ Lucro: R$ 0,00 / unidade</div>
+      </div>
+    </div>
+
+    <div class="resultado-card">
+      <h2>📊 Resumo — <span id="r-nome-doce">${esc(r.nome)}</span></h2>
+      <div class="resultado-linha"><span>Ingredientes / unidade</span><span class="val" id="r-ing">R$ 0,00</span></div>
+      <div class="resultado-linha"><span>Mão de obra / unidade</span><span class="val" id="r-mao">R$ 0,00</span></div>
+      <div class="resultado-linha"><span>Embalagem</span><span class="val" id="r-emb">R$ 0,00</span></div>
+      <div class="resultado-linha"><span>Energia / gás por unidade</span><span class="val" id="r-gas">R$ 0,00</span></div>
+      <div class="resultado-linha"><span>Outros / unidade</span><span class="val" id="r-out">R$ 0,00</span></div>
+      <div class="resultado-linha"><span>Custo total / unidade</span><span class="val" id="r-custo">R$ 0,00</span></div>
+      <div class="preco-final">
+        <div>
+          <div class="label-pf">Preço sugerido por <span id="r-label-doce">${esc(r.nome)||'unidade'}</span></div>
+          <div style="font-size:0.75rem;color:var(--choc-mid);margin-top:2px;">com <span id="r-margem-pct">${r.margem}</span>% de margem</div>
+        </div>
+        <div class="valor-pf" id="r-preco">R$ 0,00</div>
+      </div>
+    </div>
+
+    <footer>Feito com 🍬 para quem transforma amor em doce</footer>`;
+
+  renderIngredientes();
+}
+
+function calcular() {
+  const r = atual();
+  const totalIng = r.ingredientes.reduce((s, ing) => s + (parseFloat(ing.custo)||0), 0);
+  const qtd = Math.max(numEl('qtd-unidades')||r.qtd, 1);
+  const tempo = numEl('tempo'), valorHora = numEl('valor-hora');
+  const embalagem = numEl('embalagem'), gas = numEl('gas');
+  const outros = numEl('outros'), margem = numEl('margem');
+
+  const maoObra = (tempo/60)*valorHora;
+  const custoUnit = (totalIng + maoObra + gas + outros) / qtd;
+  const custoUnitEmb = custoUnit + embalagem;
+  const precoFinal = margem >= 100 ? 0 : custoUnitEmb / (1 - margem/100);
+  const lucro = precoFinal - custoUnitEmb;
+
+  const s = id => document.getElementById(id);
+  if(s('total-ing')) s('total-ing').textContent = fmt(totalIng);
+  if(s('r-ing'))     s('r-ing').textContent = fmt(totalIng/qtd);
+  if(s('r-mao'))     s('r-mao').textContent = fmt(maoObra/qtd);
+  if(s('r-emb'))     s('r-emb').textContent = fmt(embalagem);
+  if(s('r-gas'))     s('r-gas').textContent = fmt(gas/qtd);
+  if(s('r-out'))     s('r-out').textContent = fmt(outros/qtd);
+  if(s('r-custo'))   s('r-custo').textContent = fmt(custoUnitEmb);
+  if(s('r-preco'))   s('r-preco').textContent = fmt(precoFinal > 0 ? precoFinal : 0);
+  if(s('r-margem-pct')) s('r-margem-pct').textContent = margem.toFixed(0);
+  if(s('badge-lucro'))  s('badge-lucro').textContent = `✓ Lucro: ${fmt(lucro > 0 ? lucro : 0)} / unidade`;
+}
+
+function render() { renderAbas(); renderPainel(); }
+render();
+</script>
+</body>
+</html>
